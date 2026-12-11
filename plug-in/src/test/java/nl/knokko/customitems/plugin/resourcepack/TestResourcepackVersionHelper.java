@@ -13,5 +13,6 @@ public class TestResourcepackVersionHelper {
         assertEquals(84, ResourcepackVersionHelper.getPackFormat(MCVersions.VERSION26_1_2));
         assertEquals(88, ResourcepackVersionHelper.getPackFormat(MCVersions.VERSION26_2));
         assertEquals(97, ResourcepackVersionHelper.getPackFormat(MCVersions.VERSION26_3));
+        assertEquals(104, ResourcepackVersionHelper.getPackFormat(MCVersions.VERSION26_4));
     }
 }

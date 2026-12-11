@@ -33,7 +33,7 @@ public class TestModelFormat {
                 new ModernCustomItemModel(RAW_MODEL, Collections.emptyList())
         };
         for (ItemModel model : models) {
-            for (int version : new int[] { VERSION26_2, VERSION26_3 }) {
+            for (int version : new int[] { VERSION26_2, VERSION26_3, VERSION26_4 }) {
                 assertShading(write(output -> model.write(output, "item", "texture", null, false, version)), version);
             }
         }
@@ -46,7 +46,7 @@ public class TestModelFormat {
         CustomBlockModel block = new CustomBlockModel(model, null, null);
         CustomProjectileCover projectile = new CustomProjectileCover(true);
         projectile.setModel(model);
-        for (int version : new int[] { VERSION26_2, VERSION26_3 }) {
+        for (int version : new int[] { VERSION26_2, VERSION26_3, VERSION26_4 }) {
             assertShading(write(output -> block.write(output, "block", version)), version);
             assertShading(write(output -> projectile.writeModel(output, version)), version);
         }

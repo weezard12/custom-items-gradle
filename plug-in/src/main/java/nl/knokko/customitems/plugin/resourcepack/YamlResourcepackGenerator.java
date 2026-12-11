@@ -3,6 +3,7 @@ package nl.knokko.customitems.plugin.resourcepack;
 import nl.knokko.customitems.item.KciItemType;
 import nl.knokko.customitems.item.durability.ItemDurabilityAssignments;
 import nl.knokko.customitems.itemset.ItemSet;
+import nl.knokko.customitems.resourcepack.ResourcepackFormat;
 import nl.knokko.customitems.util.ProgrammingValidationException;
 import nl.knokko.customitems.util.ValidationException;
 
@@ -56,8 +57,9 @@ public class YamlResourcepackGenerator {
         jsonWriter.println("{");
         jsonWriter.println("    \"pack\": {");
         jsonWriter.println("        \"pack_format\": " + packFormat + ",");
-        if (packFormat >= 75) {
-            String format = mcVersion >= VERSION26_3 ? "[97, 1]" : Integer.toString(packFormat);
+        ResourcepackFormat yearFormat = ResourcepackFormat.forYearRelease(mcVersion);
+        if (yearFormat != null) {
+            String format = yearFormat.toMetaValue();
             jsonWriter.println("        \"min_format\": " + format + ",");
             jsonWriter.println("        \"max_format\": " + format + ",");
         }
