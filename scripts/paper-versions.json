@@ -1,6 +1,7 @@
 ﻿{
   "latest": "26.3",
   "versions": {
+    "26.4": "https://fill-data.papermc.io/v1/objects/0836f9303b8a4e5b251c6029965f81447105d6123247a9e53ed9c212a47a6bea/paper-26.4-64.jar",
     "26.3": "https://fill-data.papermc.io/v1/objects/0e104a19ad818f05266a4571c0a9b0cada241c2016ee64883e5d38435332fa8d/paper-26.3-200.jar",
     "1.21.11": "https://fill-data.papermc.io/v1/objects/7e8fd35b554aea8d1492c83fcf429e9c8e391464e50f82ee3e408be87b4e80df/paper-1.21.11-39.jar",
     "1.21.11-rc3": "https://fill-data.papermc.io/v1/objects/213ceae4eb2268fc110a8605c00597ab56fe733ec41a59d06689de178bbec3f9/paper-1.21.11-rc3-31.jar",

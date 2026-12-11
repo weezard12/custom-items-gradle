@@ -1,6 +1,7 @@
 package nl.knokko.customitems.editor.resourcepack;
 
 import nl.knokko.customitems.MCVersions;
+import nl.knokko.customitems.resourcepack.ResourcepackFormat;
 import nl.knokko.customitems.editor.resourcepack.geyser.GeyserMappingsGenerator;
 import nl.knokko.customitems.editor.resourcepack.geyser.GeyserPackGenerator;
 import nl.knokko.customitems.itemset.ItemSet;
@@ -108,8 +109,9 @@ public class ResourcepackGenerator {
         jsonWriter.println("{");
         jsonWriter.println("    \"pack\": {");
         jsonWriter.println("        \"pack_format\": " + packFormat + ",");
-        if (packFormat >= 75) {
-            String format = mcVersion >= VERSION26_3 ? "[97, 1]" : Integer.toString(packFormat);
+        ResourcepackFormat yearFormat = ResourcepackFormat.forYearRelease(mcVersion);
+        if (yearFormat != null) {
+            String format = yearFormat.toMetaValue();
             jsonWriter.println("        \"min_format\": " + format + ",");
             jsonWriter.println("        \"max_format\": " + format + ",");
         }
@@ -124,10 +126,9 @@ public class ResourcepackGenerator {
         int major = MCVersions.getMajor(mcVersion);
         int minor = MCVersions.getMinor(mcVersion);
         if (major == 26) {
-            if (minor == 1) return 84;
-            if (minor == 2) return 88;
-            if (minor == 3) return 97;
-            throw new ProgrammingValidationException("Unknown pack format for mc version " + mcVersion);
+            ResourcepackFormat format = ResourcepackFormat.forYearRelease(mcVersion);
+            if (format == null) throw new ProgrammingValidationException("Unknown pack format for mc version " + mcVersion);
+            return format.major;
         } else if (minor == 12) {
             return 3;
         } else if (minor == 13 || minor == 14) {
