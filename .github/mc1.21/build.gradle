@@ -80,6 +80,6 @@ project(':kci-nms21') {
         compileOnly project(':kci-nms16plus')
         compileOnly project(':kci-nms18plus')
         compileOnly project(':kci-nms21plus')
-        compileOnly 'org.spigotmc:spigot:1.21.11-R0.1-SNAPSHOT'
+        compileOnly 'org.spigotmc:spigot:1.21.11-R0.2-SNAPSHOT'
     }
 }

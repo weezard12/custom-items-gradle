@@ -16,8 +16,8 @@ jobs:
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
       - run: cp legacy-gradle/gradlew gradlew
-      - run: ./gradlew test
-      - run: ./gradlew shadowJar
+      - run: sh .github/scripts/run-gradle.sh test
+      - run: sh .github/scripts/run-gradle.sh shadowJar
       - run: curl -L -o packr.jar https://github.com/libgdx/packr/releases/download/4.0.0/packr-all-4.0.0.jar
       - run: java -jar packr.jar --platform windows64 --jdk https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u352-b08/OpenJDK8U-jdk_x64_windows_hotspot_8u352b08.zip --executable editor --classpath editor/build/libs/editor-all.jar --mainclass nl.knokko.customitems.editor.Editor --output editor-windows
       - run: cd editor-windows && zip -r editor-windows.zip * && cd ..
@@ -55,8 +55,8 @@ jobs:
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
       - run: cp legacy-gradle/gradlew gradlew
-      - run: ./gradlew test
-      - run: ./gradlew shadowJar
+      - run: sh .github/scripts/run-gradle.sh test
+      - run: sh .github/scripts/run-gradle.sh shadowJar
       - uses: actions/upload-artifact@v4
         with:
           name: plug-in-incomplete
@@ -72,7 +72,7 @@ jobs:
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
       - run: cp legacy-gradle/gradlew gradlew
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms12
@@ -88,7 +88,7 @@ jobs:
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
       - run: cp legacy-gradle/gradlew gradlew
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms13
@@ -108,7 +108,7 @@ jobs:
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
       - run: cp legacy-gradle/gradlew gradlew
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms14
@@ -124,7 +124,7 @@ jobs:
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
       - run: cp legacy-gradle/gradlew gradlew
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms15
@@ -140,7 +140,7 @@ jobs:
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
       - run: cp legacy-gradle/gradlew gradlew
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms16
@@ -160,7 +160,7 @@ jobs:
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
       - run: cp legacy-gradle/gradle/wrapper/gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
       - run: cp legacy-gradle/gradlew gradlew
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms17
@@ -173,7 +173,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp .github/mc1.18/build.gradle build.gradle
       - run: cp .github/mc1.18/settings.gradle settings.gradle
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms18
@@ -190,7 +190,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp .github/mc1.19/build.gradle build.gradle
       - run: cp .github/mc1.19/settings.gradle settings.gradle
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms19
@@ -203,8 +203,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp .github/mc1.20/build.gradle build.gradle
       - run: cp .github/mc1.20/settings.gradle settings.gradle
-      - run: ./gradlew build
-      - run: ./gradlew shadowJar
+      - run: sh .github/scripts/run-gradle.sh build
+      - run: sh .github/scripts/run-gradle.sh shadowJar
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms20
@@ -217,7 +217,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp .github/mc1.21/build.gradle build.gradle
       - run: cp .github/mc1.21/settings.gradle settings.gradle
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms21
@@ -234,7 +234,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp .github/mc26/build.gradle build.gradle
       - run: cp .github/mc26/settings.gradle settings.gradle
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: kci-nms26
@@ -254,7 +254,7 @@ jobs:
           cache: gradle
       - run: cp .github/ce-event-handler/build.gradle build.gradle
       - run: cp .github/ce-event-handler/settings.gradle settings.gradle
-      - run: ./gradlew build --no-daemon
+      - run: sh .github/scripts/run-gradle.sh build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: ce-event-handler
