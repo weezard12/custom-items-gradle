@@ -22,3 +22,24 @@ Note: you should increment the plug-in version in
 Once you downloaded the `releases.zip`, you can create a
 release via the GitHub UI, and publish CustomItems.jar and
 Editor.jar on BukkitDev, SpigotMC, and PolyMart.
+
+## Automatic publishing (EndCrystal fork)
+`.github/workflows/publish-custom-items.yml` tests and builds the plug-in for Minecraft 26.x
+(`-PonlyVersions=26.1,26.2,26.3,26.4`, the same jar that used to be built and uploaded by hand)
+and publishes `CustomItems.jar`:
+
+- **Every push to `testing`**, so every merged pull request, replaces `CustomItems.jar` on the
+  `alpha` release of `weezard12/EndCrystalResources`, the URL the EndCrystal generator downloads.
+  The new file is uploaded under a temporary name first, so a failed upload leaves the old jar in place.
+  The run's summary records the commit and the SHA-256 of what was published.
+- **Every `v*` tag** (for example `v0.12`) attaches the same jar to that tag's release in this
+  repository, and creates the release when the tag has none. JitPack builds the library from the
+  same tag.
+
+Publishing to EndCrystalResources needs the repository secret `END_CRYSTAL_RESOURCES_TOKEN`: a
+fine-grained personal access token whose only repository is `weezard12/EndCrystalResources`, with
+the repository permission **Contents: Read and write**. The tag path needs no secret.
+
+Older Minecraft versions are not in this jar, because their modules compile against BuildTools
+output that only the container jobs of `build-releases.yml` have. To change the versions, edit
+`MINECRAFT_VERSIONS` in the workflow.
