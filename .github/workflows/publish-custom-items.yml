@@ -3,13 +3,16 @@ run-name: Publish CustomItems.jar from ${{ github.ref_name }}
 
 # Builds the CustomItems plug-in jar and publishes it.
 #
-# - A push to `testing` (a merged pull request) replaces CustomItems.jar on the "alpha"
-#   release of weezard12/EndCrystalResources, the URL the EndCrystal generator downloads.
-#   Needs the END_CRYSTAL_RESOURCES_TOKEN secret: a token that can write the contents of
-#   EndCrystalResources.
-# - A version tag (v0.12, ...) attaches the same jar to that tag's release in this
-#   repository, creating the release when the tag has none. JitPack builds the library
-#   from the same tag.
+# - A push to `testing` (a merged pull request):
+#   - replaces CustomItems.jar on the "alpha" release of weezard12/EndCrystalResources, the
+#     URL the EndCrystal generator downloads. Needs the END_CRYSTAL_RESOURCES_TOKEN secret: a
+#     token that can write the contents of EndCrystalResources.
+#   - makes the next version: the latest vMAJOR.MINOR tag with its minor number raised by
+#     one (v0.12, then v0.13, ...), tagged on the pushed commit, with a release in this
+#     repository that holds the jar (.github/scripts/version-tag.sh). JitPack builds the
+#     library from the same tag.
+# - A version tag pushed by hand (v1.0, ...) attaches the same jar to that tag's release,
+#   creating the release when the tag has none.
 # - A pull request into `testing` only tests and builds, so a change that would break
 #   the published jar fails before it is merged.
 on:
@@ -115,8 +118,22 @@ jobs:
         with:
           name: ${{ env.ASSET_NAME }}
 
-      - name: Replace the jar on the EndCrystalResources release
+      # A re-run of an older run must not publish over a newer commit, and a version is
+      # only made for the commit at the head of testing.
+      - name: Check that this commit is still the head of testing
+        id: head
         if: github.ref == 'refs/heads/testing'
+        run: |
+          head=$(git ls-remote origin refs/heads/testing | cut -f 1)
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::testing has moved on to $head; the run for that commit publishes instead."
+          fi
+
+      - name: Replace the jar on the EndCrystalResources release
+        if: steps.head.outputs.current == 'true'
         env:
           GH_TOKEN: ${{ secrets.END_CRYSTAL_RESOURCES_TOKEN }}
         run: |
@@ -124,27 +141,50 @@ jobs:
             echo "::error::The END_CRYSTAL_RESOURCES_TOKEN secret is not set. Add a token that can write the contents of $RESOURCES_REPOSITORY under Settings > Secrets and variables > Actions, then re-run this job."
             exit 1
           fi
-          # A re-run of an older run must not replace the jar of a newer commit.
-          head=$(git ls-remote origin refs/heads/testing | cut -f 1)
-          if [ "$head" != "$GITHUB_SHA" ]; then
-            echo "::notice::testing has moved on to $head; the run for that commit publishes instead."
-            exit 0
-          fi
           url=$(.github/scripts/replace-release-asset.sh "$RESOURCES_REPOSITORY" "$RESOURCES_RELEASE_TAG" "$ASSET_NAME" "$ASSET_NAME")
           echo "Published $url"
           echo "Published to $url" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Attach the jar to this version's release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Find this commit's version
+        id: version
+        # Runs even when the step above failed: the version does not depend on the alpha jar.
+        if: ${{ !cancelled() && steps.head.outputs.current == 'true' }}
+        run: |
+          version=$(.github/scripts/version-tag.sh "$GITHUB_SHA")
+          echo "$version"
+          echo "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Release this version with the jar
+        if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || steps.version.outputs.tag != '') }}
         env:
           GH_TOKEN: ${{ github.token }}
           SHA256: ${{ needs.build.outputs.sha256 }}
+          # Empty on a tag push, where the tag that started the run is the version.
+          VERSION_TAG: ${{ steps.version.outputs.tag }}
+          PREVIOUS_TAG: ${{ steps.version.outputs.previous }}
         run: |
-          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-              --title "Custom Items V${GITHUB_REF_NAME#v}" \
-              --notes "Built from $GITHUB_SHA for Minecraft $MINECRAFT_VERSIONS. $ASSET_NAME SHA-256: $SHA256"
+          tag=${VERSION_TAG:-$GITHUB_REF_NAME}
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # A re-run, or a release made by hand: only the jar is replaced.
+            url=$(.github/scripts/replace-release-asset.sh "$GITHUB_REPOSITORY" "$tag" "$ASSET_NAME" "$ASSET_NAME")
+          else
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+              options=(--verify-tag)
+            else
+              # The release creates the tag on this commit. A tag made with the workflow's
+              # token starts no workflow, so this run does not start another one.
+              options=(--target "$GITHUB_SHA")
+            fi
+            if [ -n "$PREVIOUS_TAG" ]; then
+              options+=(--notes-start-tag "$PREVIOUS_TAG")
+            fi
+            # gh creates the release as a draft, uploads the jar, then publishes it, so the
+            # version never appears without its jar.
+            gh release create "$tag" "$ASSET_NAME" --repo "$GITHUB_REPOSITORY" "${options[@]}" \
+              --title "Custom Items V${tag#v}" \
+              --notes "Built from $GITHUB_SHA for Minecraft $MINECRAFT_VERSIONS. $ASSET_NAME SHA-256: \`$SHA256\`" \
+              --generate-notes
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$ASSET_NAME"
           fi
-          url=$(.github/scripts/replace-release-asset.sh "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$ASSET_NAME" "$ASSET_NAME")
-          echo "Published $url"
-          echo "Published to $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Released $tag: $url"
+          echo "Released $tag: $url" >> "$GITHUB_STEP_SUMMARY"
