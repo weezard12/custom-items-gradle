@@ -1,6 +1,7 @@
 package nl.knokko.customitems.plugin.resourcepack;
 
 import nl.knokko.customitems.MCVersions;
+import nl.knokko.customitems.resourcepack.ResourcepackFormat;
 import nl.knokko.customitems.util.ProgrammingValidationException;
 import org.bukkit.Bukkit;
 
@@ -40,10 +41,9 @@ final class ResourcepackVersionHelper {
         int major = MCVersions.getMajor(mcVersion);
         int minor = MCVersions.getMinor(mcVersion);
         if (major == 26) {
-            if (minor == 1) return 84;
-            if (minor == 2) return 88;
-            if (minor == 3) return 97;
-            throw new ProgrammingValidationException("Unknown pack format for mc version " + mcVersion);
+            ResourcepackFormat format = ResourcepackFormat.forYearRelease(mcVersion);
+            if (format == null) throw new ProgrammingValidationException("Unknown pack format for mc version " + mcVersion);
+            return format.major;
         } else if (minor == 12) {
             return 3;
         } else if (minor == 13 || minor == 14) {

@@ -34,12 +34,14 @@ public class TestYamlResourcepackCli26 {
         verifyVersion("source", YamlSourceResourcepackCli::run, "26.2", "CINNABAR", "cinnabar", 88);
         verifyVersion("embedded", YamlResourcepackCli::run, "26.3", "POPLAR_PLANKS", "poplar_planks", 97);
         verifyVersion("source", YamlSourceResourcepackCli::run, "26.3", "POPLAR_PLANKS", "poplar_planks", 97);
+        verifyVersion("embedded", YamlResourcepackCli::run, "26.4", "SNOW_BRICKS", "snow_bricks", 104);
+        verifyVersion("source", YamlSourceResourcepackCli::run, "26.4", "SNOW_BRICKS", "snow_bricks", 104);
     }
 
     @Test
-    public void testBothClisDefaultToMinecraft263() throws IOException {
-        verifyVersion("embedded-default", YamlResourcepackCli::run, null, "POPLAR_PLANKS", "poplar_planks", 97);
-        verifyVersion("source-default", YamlSourceResourcepackCli::run, null, "POPLAR_PLANKS", "poplar_planks", 97);
+    public void testBothClisDefaultToMinecraft264() throws IOException {
+        verifyVersion("embedded-default", YamlResourcepackCli::run, null, "SNOW_BRICKS", "snow_bricks", 104);
+        verifyVersion("source-default", YamlSourceResourcepackCli::run, null, "SNOW_BRICKS", "snow_bricks", 104);
     }
 
     @Test
@@ -53,6 +55,8 @@ public class TestYamlResourcepackCli26 {
         verifyShadedJar("source-jar", sourceJar, "26.2", "CINNABAR", "cinnabar", 88);
         verifyShadedJar("embedded-jar", embeddedJar, "26.3", "POPLAR_PLANKS", "poplar_planks", 97);
         verifyShadedJar("source-jar", sourceJar, "26.3", "POPLAR_PLANKS", "poplar_planks", 97);
+        verifyShadedJar("embedded-jar", embeddedJar, "26.4", "SNOW_BRICKS", "snow_bricks", 104);
+        verifyShadedJar("source-jar", sourceJar, "26.4", "SNOW_BRICKS", "snow_bricks", 104);
     }
 
     private Path getJar(String propertyName) {

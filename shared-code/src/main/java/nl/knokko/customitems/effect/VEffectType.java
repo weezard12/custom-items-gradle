@@ -84,7 +84,8 @@ public enum VEffectType {
 	glowing(VERSION26, VERSION26, "glowing"),
 	infested(VERSION26, VERSION26, "infested"),
 	breath_of_the_nautilus(VERSION26, VERSION26, "breath_of_the_nautilus"),
-	night_vision(VERSION26, VERSION26, "night_vision");
+	night_vision(VERSION26, VERSION26, "night_vision"),
+	freezing(VERSION26_4, LAST_VERSION, "freezing");
 
 	public final int firstVersion, lastVersion;
 	public final String key; // TODO Test this
