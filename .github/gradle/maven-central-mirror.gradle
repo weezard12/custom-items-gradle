@@ -15,6 +15,15 @@ def useMirror = { RepositoryHandler repositories ->
     }
 }
 
+// Plug-ins: the Plugin Portal sends most of their libraries on to Maven Central, so ask
+// the mirror first and the portal only for what the mirror does not have.
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = mirrorUrl }
+        gradlePluginPortal()
+    }
+}
+
 allprojects {
     useMirror(buildscript.repositories)
     useMirror(repositories)
