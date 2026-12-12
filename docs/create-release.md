@@ -35,6 +35,10 @@ and publishes `CustomItems.jar`:
 - **Every `v*` tag** (for example `v0.12`) attaches the same jar to that tag's release in this
   repository, and creates the release when the tag has none. JitPack builds the library from the
   same tag.
+- **Every pull request into `testing`** only tests and builds, so a change that would break the
+  published jar fails before it is merged.
+
+Publishing runs in its own job, after the build, so no Gradle code runs with a token that can write.
 
 Publishing to EndCrystalResources needs the repository secret `END_CRYSTAL_RESOURCES_TOKEN`: a
 fine-grained personal access token whose only repository is `weezard12/EndCrystalResources`, with

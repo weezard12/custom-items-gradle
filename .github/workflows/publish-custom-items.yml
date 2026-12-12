@@ -10,13 +10,17 @@ run-name: Publish CustomItems.jar from ${{ github.ref_name }}
 # - A version tag (v0.12, ...) attaches the same jar to that tag's release in this
 #   repository, creating the release when the tag has none. JitPack builds the library
 #   from the same tag.
+# - A pull request into `testing` only tests and builds, so a change that would break
+#   the published jar fails before it is merged.
 on:
   push:
     branches: [testing]
     tags: ['v*']
+  pull_request:
+    branches: [testing]
 
 permissions:
-  contents: write
+  contents: read
 
 # Pushes publish one at a time and in order, so a slower older build never
 # overwrites the jar of a newer one.
@@ -34,9 +38,11 @@ env:
   RESOURCES_RELEASE_TAG: alpha
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.jar.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v7
 
@@ -91,6 +97,21 @@ jobs:
           path: ${{ env.ASSET_NAME }}
           retention-days: 14
 
+  # Kept apart from the build so that no Gradle code runs with a token that can write.
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ env.ASSET_NAME }}
+
       - name: Replace the jar on the EndCrystalResources release
         if: github.ref == 'refs/heads/testing'
         env:
@@ -114,11 +135,12 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA256: ${{ needs.build.outputs.sha256 }}
         run: |
           if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
               --title "Custom Items V${GITHUB_REF_NAME#v}" \
-              --notes "Built from $GITHUB_SHA for Minecraft $MINECRAFT_VERSIONS. $ASSET_NAME SHA-256: ${{ steps.jar.outputs.sha256 }}"
+              --notes "Built from $GITHUB_SHA for Minecraft $MINECRAFT_VERSIONS. $ASSET_NAME SHA-256: $SHA256"
           fi
           url=$(.github/scripts/replace-release-asset.sh "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$ASSET_NAME" "$ASSET_NAME")
           echo "Published $url"
