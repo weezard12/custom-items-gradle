@@ -1,0 +1,30 @@
+// CI only: read Maven Central through Google's mirror of it.
+//
+// The build-releases jobs start at the same moment and each resolves its dependencies
+// from scratch, and repo.maven.apache.org answers such bursts from GitHub's runners with
+// "429 Too Many Requests", which fails the build. The mirror serves the same artifacts
+// without that limit. The CI workflows apply it with --init-script.
+def centralUrl = 'https://repo.maven.apache.org/maven2'
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def useMirror = { RepositoryHandler repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repository ->
+        if (repository.url.toString().startsWith(centralUrl)) {
+            repository.url = mirrorUrl
+        }
+    }
+}
+
+// Plug-ins: the Plugin Portal sends most of their libraries on to Maven Central, so ask
+// the mirror first and the portal only for what the mirror does not have.
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = mirrorUrl }
+        gradlePluginPortal()
+    }
+}
+
+allprojects {
+    useMirror(buildscript.repositories)
+    useMirror(repositories)
+}

@@ -69,7 +69,10 @@ jobs:
           # gradle.properties reads the toolchains from these variables.
           JAVA21_HOME: ${{ steps.jdk21.outputs.path }}
           JAVA25_HOME: ${{ steps.jdk25.outputs.path }}
-        run: ./gradlew "-PonlyVersions=$MINECRAFT_VERSIONS" test :plug-in:shadowJar
+        # The mirror script avoids Maven Central's 429 answers to GitHub's runners.
+        run: >-
+          ./gradlew --init-script .github/gradle/maven-central-mirror.gradle
+          "-PonlyVersions=$MINECRAFT_VERSIONS" test :plug-in:shadowJar
 
       - name: Stage the jar
         id: jar
